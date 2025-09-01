@@ -15,8 +15,28 @@
 
 package array
 
+// Slice returns a function that extracts a sub-slice [low:high] from a given slice.
+// This implementation is safe: it clamps low/high to the bounds of the slice and
+// returns an empty slice if the requested range is invalid.
+// This fixes the panic bug described in Issue #135.
+
 func Slice[GA ~[]A, A any](low, high int) func(as GA) GA {
 	return func(as GA) GA {
+		if as == nil {
+			return make(GA, 0)
+		}
+
+		n := len(as)
+		if low < 0 {
+			low = 0
+		}
+		if high > n {
+			high = n
+		}
+		if low >= high || low >= n {
+			return as[:0]
+		}
+
 		return as[low:high]
 	}
 }
